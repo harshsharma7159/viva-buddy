@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#080b18">
+<title>Viva Buddy — Your Personal AI Viva Tutor</title>
+<style>
+:root{
+ --accent:#7c5cff;--accent2:#22d3ee;--bg:#070a14;--panel:rgba(16,21,39,.72);
+ --panel2:rgba(24,30,52,.72);--text:#f7f8ff;--muted:#9ca7c5;--border:rgba(255,255,255,.10);
+ --shadow:0 20px 70px rgba(0,0,0,.35);--radius:20px;--speed:1;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+body.light{--bg:#f5f7fb;--panel:rgba(255,255,255,.78);--panel2:rgba(255,255,255,.92);--text:#101526;--muted:#5c6680;--border:rgba(20,30,60,.12);--shadow:0 20px 70px rgba(31,41,71,.13)}
+body.light .sidebar{background:rgba(248,250,255,.9)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--accent),var(--accent2));border-radius:20px}
+#loader{position:fixed;inset:0;z-index:9999;background:#060914;display:grid;place-items:center;transition:.7s}
+.loader-box{text-align:center}.loader-logo{font-size:48px;font-weight:900;letter-spacing:-3px;background:linear-gradient(90deg,var(--accent2),var(--accent),#e879f9);-webkit-background-clip:text;color:transparent}
+.loader-ring{width:44px;height:44px;border:3px solid #ffffff18;border-top-color:var(--accent2);border-right-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:20px auto}
+#scrollbar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));z-index:9998}
+.bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.orb{position:absolute;border-radius:50%;filter:blur(4px);opacity:.25;animation:float 10s ease-in-out infinite}
+.o1{width:420px;height:420px;background:var(--accent);left:-150px;top:10%;}.o2{width:360px;height:360px;background:var(--accent2);right:-100px;top:35%;animation-delay:-4s}.o3{width:300px;height:300px;background:#e879f9;left:40%;bottom:-150px;animation-delay:-7s}
+.app{display:flex;min-height:100vh}.sidebar{width:260px;position:fixed;left:0;top:0;bottom:0;padding:20px 14px;background:rgba(8,12,26,.82);backdrop-filter:blur(24px);border-right:1px solid var(--border);z-index:50;transition:.4s}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 10px 22px;font-weight:900;font-size:21px}.brand-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 30px color-mix(in srgb,var(--accent) 35%,transparent);font-size:20px}
+.nav{display:grid;gap:5px}.nav button{border:0;color:var(--muted);background:transparent;padding:12px 13px;border-radius:13px;text-align:left;display:flex;align-items:center;gap:12px;transition:.25s}.nav button:hover,.nav button.active{color:var(--text);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 25%,transparent),transparent);transform:translateX(3px)}.nav button.active{box-shadow:inset 3px 0 var(--accent)}
+.sidebar-bottom{position:absolute;bottom:18px;left:14px;right:14px}.mini-card{padding:15px;border:1px solid var(--border);border-radius:16px;background:var(--panel);font-size:12px;color:var(--muted)}
+.main{margin-left:260px;width:calc(100% - 260px);min-width:0}.topbar{height:70px;position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:12px 24px;background:rgba(7,10,20,.62);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+body.light .topbar{background:rgba(245,247,251,.7)}.menu{display:none}.search{flex:1;max-width:560px;position:relative}.search input{width:100%;padding:12px 16px 12px 42px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);outline:none}.search span{position:absolute;left:15px;top:11px;color:var(--muted)}
+.top-actions{margin-left:auto;display:flex;gap:8px}.icon-btn{border:1px solid var(--border);background:var(--panel);color:var(--text);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;transition:.25s}.icon-btn:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.content{padding:28px;max-width:1600px;margin:auto}.page{display:none;animation:fadeUp calc(.5s * var(--speed)) ease}.page.active{display:block}
+.hero{position:relative;overflow:hidden;padding:46px;border:1px solid var(--border);border-radius:28px;background:radial-gradient(circle at 80% 20%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 35%),linear-gradient(135deg,rgba(18,24,52,.9),rgba(9,13,27,.72));box-shadow:var(--shadow);min-height:300px;display:flex;align-items:center}
+.hero:after{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff0b;border-radius:50%;right:-100px;top:-130px;box-shadow:0 0 100px color-mix(in srgb,var(--accent) 20%,transparent)}
+.eyebrow{color:var(--accent2);font-weight:700;letter-spacing:1.5px;font-size:12px;text-transform:uppercase}.hero h1{font-size:clamp(42px,7vw,82px);line-height:.95;margin:10px 0;background:linear-gradient(90deg,var(--text),#b9c5ff 45%,var(--accent2));-webkit-background-clip:text;color:transparent;letter-spacing:-4px}.hero p{font-size:18px;color:var(--muted);max-width:600px}.hero-art{position:absolute;right:7%;font-size:140px;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--accent) 60%,transparent));animation:float 5s ease-in-out infinite}
+.btn{border:0;border-radius:13px;padding:12px 18px;color:white;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent2) 70%,var(--accent)));font-weight:750;box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 25%,transparent);transition:.25s;position:relative;overflow:hidden}.btn:hover{transform:translateY(-2px);box-shadow:0 14px 36px color-mix(in srgb,var(--accent) 35%,transparent)}.btn.secondary{background:var(--panel);border:1px solid var(--border);color:var(--text);box-shadow:none}.btn.danger{background:linear-gradient(135deg,#ef4444,#f97316)}.btn.small{padding:9px 12px;font-size:13px}
+.grid{display:grid;gap:16px}.feature-grid{grid-template-columns:repeat(4,1fr);margin-top:18px}.card{border:1px solid var(--border);background:var(--panel);backdrop-filter:blur(18px);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);transition:.3s}.card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}.feature-card{min-height:150px;cursor:pointer}.feature-icon{font-size:28px;margin-bottom:16px}.card h3{margin:5px 0 7px}.muted{color:var(--muted)}.section-title{display:flex;align-items:end;justify-content:space-between;margin:28px 0 14px}.section-title h2{margin:0;font-size:24px}.stats{grid-template-columns:repeat(4,1fr)}.stat strong{font-size:30px}.progress{height:8px;background:#ffffff10;border-radius:20px;overflow:hidden;margin-top:12px}.progress i{display:block;height:100%;width:var(--w,60%);background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:20px;animation:grow 1s ease}
+.module-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.module-head h1{margin:0;font-size:32px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.chat-layout{display:grid;grid-template-columns:240px 1fr;gap:15px;height:calc(100vh - 130px);min-height:620px}.history{overflow:auto}.history-item{padding:11px;border-radius:12px;color:var(--muted);cursor:pointer}.history-item:hover{background:var(--panel2);color:var(--text)}
+.chat{display:flex;flex-direction:column;min-width:0}.messages{flex:1;overflow:auto;padding:18px}.msg{display:flex;gap:10px;margin:12px 0;animation:fadeUp .3s}.msg.user{justify-content:flex-end}.bubble{max-width:min(760px,85%);padding:13px 16px;border:1px solid var(--border);border-radius:17px;background:var(--panel2);line-height:1.55}.user .bubble{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 32%,transparent),color-mix(in srgb,var(--accent2) 15%,transparent))}.meta{font-size:10px;color:var(--muted);margin-top:6px}.chat-input{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px}.chat-input textarea{flex:1;resize:none;min-height:48px;max-height:130px;border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:14px;padding:13px;outline:none}.code{display:block;background:#050711;border:1px solid #ffffff12;padding:12px;border-radius:10px;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:12px}
+.two{grid-template-columns:1.2fr .8fr}.three{grid-template-columns:repeat(3,1fr)}.four{grid-template-columns:repeat(4,1fr)}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:12px;border-radius:12px;outline:none}.drop{border:2px dashed color-mix(in srgb,var(--accent) 45%,transparent);padding:42px;text-align:center;border-radius:18px;background:color-mix(in srgb,var(--accent) 5%,transparent);transition:.25s}.drop.drag{background:color-mix(in srgb,var(--accent) 16%,transparent);transform:scale(1.01)}.file-list{display:grid;gap:10px;margin-top:15px}.file-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:13px}.file-row .x{margin-left:auto}
+.viva-question{font-size:28px;line-height:1.35;margin:22px 0}.answer{display:none;padding:18px;border-left:3px solid var(--accent);background:var(--panel2);border-radius:10px}.answer.show{display:block;animation:fadeUp .3s}.timer{font-size:40px;font-weight:850;text-align:center}.score-ring{width:190px;height:190px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--score,78%),#ffffff10 0);position:relative}.score-ring:after{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--bg)}.score-ring b{position:relative;z-index:1;font-size:34px}
+canvas{width:100%;height:250px;border-radius:14px;background:#ffffff04}.goal{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--border)}.check{color:#4ade80}
+.flash{min-height:180px;display:grid;place-items:center;text-align:center;cursor:pointer}.flash h2{font-size:28px}.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.step{padding:14px;border:1px solid var(--border);border-radius:14px}.step b{display:block;color:var(--accent2);margin-bottom:8px}
+.theme-row{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:40px;height:40px;border-radius:50%;border:2px solid #fff4;cursor:pointer}.swatch.active{outline:3px solid var(--text);outline-offset:3px}.setting-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--border)}.switch{width:48px;height:27px;background:#ffffff18;border-radius:30px;padding:3px}.switch i{display:block;width:21px;height:21px;background:#fff;border-radius:50%;transition:.25s}.switch.on{background:var(--accent)}.switch.on i{transform:translateX(21px)}
+.toast-wrap{position:fixed;right:20px;bottom:20px;z-index:9990;display:grid;gap:8px}.toast{padding:13px 16px;border:1px solid var(--border);background:#10162aee;backdrop-filter:blur(20px);border-radius:13px;box-shadow:var(--shadow);animation:toast .3s;max-width:330px}.modal{position:fixed;inset:0;background:#0009;backdrop-filter:blur(8px);display:none;place-items:center;z-index:200}.modal.show{display:grid}.modal-box{max-width:460px;width:calc(100% - 30px);padding:26px;border:1px solid var(--border);background:var(--panel2);border-radius:22px;box-shadow:var(--shadow)}
+.wave{display:flex;justify-content:center;gap:5px;height:45px;align-items:center}.wave i{width:5px;border-radius:10px;background:linear-gradient(var(--accent2),var(--accent));height:12px}.listening .wave i{animation:wave .7s ease-in-out infinite}.listening .wave i:nth-child(2){animation-delay:.1s}.listening .wave i:nth-child(3){animation-delay:.2s}.listening .wave i:nth-child(4){animation-delay:.3s}.listening .wave i:nth-child(5){animation-delay:.4s}
+.hidden{display:none!important}.empty{text-align:center;padding:40px;color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes float{50%{transform:translateY(-25px) translateX(15px)}}@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes grow{from{width:0}}@keyframes toast{from{opacity:0;transform:translateY(15px)}}@keyframes wave{0%,100%{height:10px}50%{height:40px}}
+@media(max-width:1100px){.feature-grid,.stats{grid-template-columns:repeat(2,1fr)}.four{grid-template-columns:repeat(2,1fr)}.roadmap{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.main{margin-left:0;width:100%}.menu{display:grid}.hero{padding:30px}.hero-art{opacity:.25;right:0}.content{padding:18px}.chat-layout{grid-template-columns:1fr;height:calc(100vh - 110px)}.history{display:none}.two,.three{grid-template-columns:1fr}.topbar{padding:10px 14px}.search{max-width:none}.search input{padding-right:8px}.search kbd{display:none}}
+@media(max-width:520px){.feature-grid,.stats,.four,.form-grid,.roadmap{grid-template-columns:1fr}.hero h1{font-size:52px}.hero{min-height:360px}.hero-art{font-size:100px}.top-actions .hide-mobile{display:none}.module-head{align-items:flex-start;flex-direction:column}.viva-question{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="loader"><div class="loader-box"><div class="loader-logo">Viva Buddy</div><div class="loader-ring"></div><div class="muted">Preparing your AI viva workspace…</div></div></div>
+<div id="scrollbar"></div>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-icon">🤖</div> Viva Buddy</div>
+  <nav class="nav">
+    <button class="active" data-page="home">⌂ <span>Home</span></button>
+    <button data-page="chat">💬 <span>AI Chat</span></button>
+    <button data-page="voice">🎙️ <span>Voice Module</span></button>
+    <button data-page="files">📁 <span>File Uploader</span></button>
+    <button data-page="viva">🧠 <span>Viva Expert</span></button>
+    <button data-page="tutor">📚 <span>AI Tutor</span></button>
+    <button data-page="report">📊 <span>Report Card</span></button>
+    <button data-page="improve">🎯 <span>Improvement</span></button>
+    <button data-page="settings">⚙️ <span>Settings</span></button>
+  </nav>
+  <div class="sidebar-bottom"><div class="mini-card"><b>⚡ Quick Tip</b><p>Use <b>Ctrl + K</b> to search and <b>Ctrl + Enter</b> to send chat messages.</p></div></div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <button class="icon-btn menu" id="menuBtn">☰</button>
+  <div class="search"><span>⌕</span><input id="globalSearch" placeholder="Search Viva Buddy…"><kbd>Ctrl K</kbd></div>
+  <div class="top-actions"><button class="icon-btn" id="notifyBtn">🔔</button><button class="icon-btn hide-mobile" data-page="settings">⚙</button><button class="icon-btn" id="themeQuick">◐</button></div>
+</header>
+
+<div class="content">
+<!-- HOME -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div><div class="eyebrow">AI-POWERED VIVA PREPARATION</div><h1>Viva Buddy</h1><p>Your Personal AI Viva Tutor — practice smarter, speak confidently, and turn weak topics into strengths.</p><button class="btn" data-page="viva">Start Practicing 🚀</button></div>
+    <div class="hero-art">🤖</div>
+  </div>
+  <div class="grid feature-grid">
+    <div class="card feature-card" data-page="chat"><div class="feature-icon">💬</div><h3>AI Chat</h3><span class="muted">Ask questions, explain code, brainstorm answers.</span></div>
+    <div class="card feature-card" data-page="voice"><div class="feature-icon">🎙️</div><h3>Voice Module</h3><span class="muted">Practice speaking with speech recognition.</span></div>
+    <div class="card feature-card" data-page="files"><div class="feature-icon">📁</div><h3>File Uploader</h3><span class="muted">Bring notes, PDFs, docs and images into your workspace.</span></div>
+    <div class="card feature-card" data-page="viva"><div class="feature-icon">🧠</div><h3>Viva Expert</h3><span class="muted">Generate questions and simulate a real viva.</span></div>
+    <div class="card feature-card" data-page="tutor"><div class="feature-icon">📚</div><h3>AI Tutor</h3><span class="muted">Learn topics with roadmaps, examples and quizzes.</span></div>
+    <div class="card feature-card" data-page="report"><div class="feature-icon">📊</div><h3>Report Card</h3><span class="muted">Track accuracy, confidence and speaking progress.</span></div>
+    <div class="card feature-card" data-page="improve"><div class="feature-icon">🎯</div><h3>Improvement</h3><span class="muted">Identify weak areas and create a practice plan.</span></div>
+    <div class="card feature-card" data-page="settings"><div class="feature-icon">⚙️</div><h3>Settings</h3><span class="muted">Personalize themes, motion, font size and more.</span></div>
+  </div>
+  <div class="section-title"><h2>Your Progress</h2><span class="muted">This device</span></div>
+  <div class="grid stats">
+    <div class="card stat"><span class="muted">Overall Score</span><strong id="homeScore">78%</strong><div class="progress"><i style="--w:78%"></i></div></div>
+    <div class="card stat"><span class="muted">Questions Practiced</span><strong id="homeQuestions">0</strong><div class="muted">Keep building consistency</div></div>
+    <div class="card stat"><span class="muted">Daily Goal</span><strong>75%</strong><div class="progress"><i style="--w:75%"></i></div></div>
+    <div class="card stat"><span class="muted">Confidence</span><strong>82%</strong><div class="progress"><i style="--w:82%"></i></div></div>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section class="page" id="page-chat">
+ <div class="module-head"><div><h1>AI Chat</h1><span class="muted">Your always-available viva study partner.</span></div><div class="toolbar"><button class="btn secondary small" id="newChat">＋ New Chat</button><button class="btn secondary small" id="exportChat">↗ Export</button><button class="btn danger small" id="clearChat">Clear</button></div></div>
+ <div class="chat-layout">
+   <div class="card history"><h3>Chat Library</h3><div id="chatHistory"></div></div>
+   <div class="card chat"><div class="messages" id="messages"></div><div class="chat-input"><textarea id="chatInput" placeholder="Ask Viva Buddy anything…"></textarea><button class="btn" id="voiceChat">🎙️</button><button class="btn" id="sendChat">Send</button></div></div>
+ </div>
+</section>
+
+<!-- VOICE -->
+<section class="page" id="page-voice">
+ <div class="module-head"><div><h1>Voice Module</h1><span class="muted">Speak naturally. Listen back. Improve your delivery.</span></div></div>
+ <div class="grid two">
+  <div class="card" style="text-align:center;padding:45px 25px">
+    <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:80px;margin:15px" id="micVisual">🎙️</div>
+    <h2 id="voiceStatus">Ready to listen</h2><p class="muted">Speech recognition uses your browser's available microphone service.</p>
+    <button class="btn" id="startVoice">Start Listening</button> <button class="btn secondary" id="stopVoice">Stop</button>
+    <div class="card" style="text-align:left;margin-top:25px"><b>Transcript</b><p id="transcript" class="muted">Your spoken words will appear here.</p></div>
+  </div>
+  <div class="card"><h2>Voice Response</h2><p class="muted">Type or generate a response and let Viva Buddy read it aloud.</p><textarea id="speakText" style="width:100%;min-height:160px" placeholder="Enter response to speak…"></textarea><div class="toolbar" style="margin-top:12px"><button class="btn" id="speakBtn">🔊 Speak</button><button class="btn secondary" id="replayBtn">↻ Replay</button></div><div class="section-title"><h2>Speaking Tips</h2></div><ul class="muted"><li>Pause briefly between ideas.</li><li>Use short, confident sentences.</li><li>Explain the “why”, not just the definition.</li></ul></div>
+ </div>
+</section>
+
+<!-- FILES -->
+<section class="page" id="page-files">
+ <div class="module-head"><div><h1>File Uploader</h1><span class="muted">Add study material to your local Viva Buddy workspace.</span></div></div>
+ <div class="grid two"><div class="card"><div class="drop" id="drop"><div style="font-size:50px">📁</div><h2>Drop files here</h2><p class="muted">PDF, DOCX, TXT, JPG, PNG — up to your browser's practical limits.</p><input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.jpg,.jpeg,.png" hidden><button class="btn" id="chooseFile">Choose Files</button></div><div id="fileList" class="file-list"></div></div>
+ <div class="card"><h2>Study Material Preview</h2><div id="filePreview" class="empty">Select a file to preview its metadata.</div></div></div>
+</section>
+
+<!-- VIVA -->
+<section class="page" id="page-viva">
+ <div class="module-head"><div><h1>Viva Expert</h1><span class="muted">Simulate a focused technical viva.</span></div><div class="toolbar"><button class="btn secondary small" id="randomMode">🎲 Random</button><button class="btn secondary small" id="rapidMode">⚡ Rapid Fire</button></div></div>
+ <div class="grid two"><div class="card">
+   <div class="form-grid"><div class="field"><label>Difficulty</label><select id="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div><div class="field"><label>Mode</label><select id="vivaMode"><option>Technical</option><option>Conceptual</option><option>Mixed</option></select></div><div class="field" style="grid-column:1/-1"><label>Topic</label><input id="vivaTopic" value="Computer Science"></div></div>
+   <div class="timer" id="timer">01:00</div><div class="muted" style="text-align:center">Question <span id="qNum">1</span> · Score <span id="vScore">0</span></div>
+   <div class="viva-question" id="vQuestion"></div><div class="answer" id="vAnswer"></div>
+   <div class="toolbar" style="margin-top:20px"><button class="btn secondary" id="reveal">Reveal Answer</button><button class="btn" id="nextQ">Next Question →</button></div>
+ </div><div class="card"><h2>Viva Coach</h2><div class="goal"><span>Clarity</span><b>Strong</b></div><div class="goal"><span>Technical depth</span><b>Good</b></div><div class="goal"><span>Confidence</span><b>Improving</b></div><div class="goal"><span>Answer structure</span><b>Practice</b></div><div class="section-title"><h3>Quick controls</h3></div><button class="btn secondary small" id="markCorrect">✓ I answered correctly</button></div></div>
+</section>
+
+<!-- TUTOR -->
+<section class="page" id="page-tutor">
+ <div class="module-head"><div><h1>AI Tutor</h1><span class="muted">Learn a topic from basics to viva-ready.</span></div></div>
+ <div class="grid two"><div class="card"><div class="form-grid"><div class="field"><label>Education Level</label><select id="level"><option>Middle School Grade</option><option>High School</option><option selected>University Level</option></select></div><div class="field"><label>Difficulty</label><select id="tDifficulty"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div><div class="field" style="grid-column:1/-1"><label>Topic</label><input id="topic" value="Data Structures"></div></div><button class="btn" id="teach">✨ Explain Topic</button><div id="lesson" style="margin-top:20px"></div></div>
+ <div class="card"><h2>Learning Roadmap</h2><div class="roadmap"><div class="step"><b>01</b>Understand basics</div><div class="step"><b>02</b>See examples</div><div class="step"><b>03</b>Practice quiz</div><div class="step"><b>04</b>Viva challenge</div></div><div class="section-title"><h2>Flashcard</h2></div><div class="card flash" id="flash"><div><span class="muted">Click to flip</span><h2 id="flashText">What is a data structure?</h2></div></div></div></div>
+</section>
+
+<!-- REPORT -->
+<section class="page" id="page-report">
+ <div class="module-head"><div><h1>Report Card</h1><span class="muted">A snapshot of your current practice performance.</span></div></div>
+ <div class="grid two"><div class="card"><div class="score-ring" style="--score:78%"><b>78%</b></div><h2 style="text-align:center">Overall Score</h2><div class="grid three"><div><b>84%</b><div class="muted">Accuracy</div></div><div><b>82%</b><div class="muted">Speaking</div></div><div><b>74%</b><div class="muted">Technical</div></div></div></div>
+ <div class="card"><h2>Performance History</h2><canvas id="chart" width="700" height="250"></canvas></div></div>
+ <div class="grid four" style="margin-top:16px"><div class="card"><span class="muted">Confidence</span><h2>82%</h2><div class="progress"><i style="--w:82%"></i></div></div><div class="card"><span class="muted">Communication</span><h2>79%</h2><div class="progress"><i style="--w:79%"></i></div></div><div class="card"><span class="muted">Speaking</span><h2>82%</h2><div class="progress"><i style="--w:82%"></i></div></div><div class="card"><span class="muted">Technical</span><h2>74%</h2><div class="progress"><i style="--w:74%"></i></div></div></div>
+</section>
+
+<!-- IMPROVE -->
+<section class="page" id="page-improve">
+ <div class="module-head"><div><h1>Space for Improvement</h1><span class="muted">Turn mistakes into your next study session.</span></div></div>
+ <div class="grid three"><div class="card"><div class="feature-icon">🔴</div><h2>Weak Topics</h2><p class="muted">Operating Systems · DBMS · Networking</p><button class="btn secondary small" data-page="tutor">Practice Topics</button></div><div class="card"><div class="feature-icon">💡</div><h2>Suggestions</h2><p class="muted">Use the “definition → why → example” structure when answering.</p></div><div class="card"><div class="feature-icon">📅</div><h2>Study Plan</h2><p class="muted">25 min concepts + 15 min rapid-fire + 10 min voice practice.</p></div></div>
+ <div class="grid two" style="margin-top:16px"><div class="card"><h2>Daily Goals</h2><div class="goal"><span>Practice 20 questions</span><span class="check">✓</span></div><div class="goal"><span>Chat with AI</span><span class="check">✓</span></div><div class="goal"><span>Voice practice</span><span>○</span></div><div class="goal"><span>Mock viva</span><span>○</span></div></div><div class="card"><h2>Improvement Tracker</h2><div class="goal"><span>Technical knowledge</span><b>+12%</b></div><div class="goal"><span>Confidence</span><b>+8%</b></div><div class="goal"><span>Communication</span><b>+10%</b></div></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="page-settings">
+ <div class="module-head"><div><h1>Settings</h1><span class="muted">Make Viva Buddy feel like yours.</span></div></div>
+ <div class="card">
+  <div class="setting-row"><div><b>Theme Mode</b><div class="muted">Dark or light interface</div></div><div class="toolbar"><button class="btn secondary small" id="darkBtn">🌙 Dark</button><button class="btn secondary small" id="lightBtn">☀️ Light</button></div></div>
+  <div class="setting-row"><div><b>Accent Color</b><div class="muted">Choose your interface personality</div></div><div class="theme-row" id="colors"></div></div>
+  <div class="setting-row"><div><b>Animations</b><div class="muted">Control motion speed</div></div><select id="animSpeed"><option value="1">Normal</option><option value=".65">Fast</option><option value="1.5">Relaxed</option><option value="0">Reduced</option></select></div>
+  <div class="setting-row"><div><b>Font Size</b><div class="muted">Accessibility</div></div><select id="fontSize"><option value="1">Default</option><option value="1.08">Large</option><option value="1.16">Extra Large</option></select></div>
+  <div class="setting-row"><div><b>Notifications</b><div class="muted">Toast feedback</div></div><div class="switch on" id="notifSwitch"><i></i></div></div>
+  <div class="setting-row"><div><b>Reset Settings</b><div class="muted">Return to Viva Buddy defaults</div></div><button class="btn danger small" id="reset">Reset</button></div>
+ </div>
+
+ <div class="section-title"><h2>AI Connection</h2><span class="muted" id="aiStatus">Not connected</span></div>
+ <div class="card">
+  <p class="muted" style="margin-top:0">Connect a free Google Gemini API key so AI Chat, Viva Expert and AI Tutor give real, accurate answers instead of the offline demo responses. Your key is stored only in this browser (localStorage) and is sent directly from your browser to Google's API — never through any other server.</p>
+  <div class="card" style="background:var(--panel2);margin-bottom:14px"><b>⚠️ Getting a "quota exceeded, limit: 0" error?</b><p class="muted" style="margin:8px 0 0">This is a Google-side account restriction, not an app bug — new/unverified keys default to a 0-request free tier. Fix: open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent2)">Google AI Studio</a> → open the linked Cloud project → <b>enable billing</b> (even with $0 spend this unlocks the real free allowance) → generate a <b>new</b> API key afterward and paste it below. Old keys created before billing was linked often stay stuck.</p></div>
+  <div class="form-grid">
+   <div class="field" style="grid-column:1/-1">
+    <label>Google Gemini API Key</label>
+    <div style="display:flex;gap:8px">
+     <input id="apiKeyInput" type="password" placeholder="Paste your Gemini API key here…" autocomplete="off">
+     <button class="icon-btn" id="toggleKeyVisibility" title="Show/hide key" type="button">👁️</button>
+    </div>
+   </div>
+  </div>
+  <div class="toolbar" style="margin-top:14px">
+   <button class="btn" id="saveKey">💾 Save Key</button>
+   <button class="btn secondary" id="testKey">🔎 Test Connection</button>
+   <button class="btn danger small" id="clearKey">Remove Key</button>
+  </div>
+  <p class="muted" style="margin-top:14px">Don't have a key? Get a free one from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent2)">Google AI Studio</a>, then paste it above and click Save.</p>
+ </div>
+</section>
+</div></main>
+
+<div class="toast-wrap" id="toasts"></div>
+<div class="modal" id="permissionModal"><div class="modal-box"><div style="font-size:45px">🎙️</div><h2>One-time microphone permission</h2><p class="muted">Viva Buddy can use your browser's microphone for voice practice. Your browser will show the actual permission prompt. You can allow or deny it once; you can change it later from browser permissions.</p><div class="toolbar"><button class="btn" id="grantMic">Allow Microphone</button><button class="btn secondary" id="denyMic">Not Now</button></div></div></div>
+
+<script>
+"use strict";
+/* =========================
+   Viva Buddy — single-file app
+   No frameworks / no external dependencies.
+   AI adapter is intentionally local so this file works offline.
+   Connect your backend by replacing generateAIResponse().
+========================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+let settings=store.get("vb_settings",{theme:"dark",accent:"#7c5cff",accent2:"#22d3ee",speed:"1",font:"1",notifications:true});
+let chatLog=store.get("vb_chat",[]);
+let questions=store.get("vb_questions",0);
+let vivaScore=store.get("vb_viva_score",0);
+let currentQuestion=0,timerInterval=null,timeLeft=60,lastSpeech="";
+
+const colors=[
+ ["#3b82f6","#22d3ee"],["#7c5cff","#e879f9"],["#22c55e","#2dd4bf"],
+ ["#f97316","#facc15"],["#ef4444","#fb7185"],["#164e63","#0ea5e9"],["#e5e7eb","#94a3b8"]
+];
+function applySettings(){
+ document.documentElement.style.setProperty("--accent",settings.accent);
+ document.documentElement.style.setProperty("--accent2",settings.accent2);
+ document.documentElement.style.setProperty("--speed",settings.speed);
+ document.documentElement.style.setProperty("--font",settings.font);
+ document.body.classList.toggle("light",settings.theme==="light");
+ document.body.style.fontSize=(settings.font==="1"?"":"calc(1rem * "+settings.font+")");
+ $("#animSpeed").value=settings.speed;$("#fontSize").value=settings.font;
+ renderColors();
+}
+function toast(text){
+ if(!settings.notifications)return;
+ const t=document.createElement("div");t.className="toast";t.textContent=text;$("#toasts").append(t);
+ setTimeout(()=>t.remove(),3000);
+}
+function navigate(page){
+ $$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
+ $$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="report")drawChart();
+ if(innerWidth<801)$("#sidebar").classList.remove("open");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("click",e=>{
+ const target=e.target.closest("[data-page]");
+ if(target){e.preventDefault();navigate(target.dataset.page)}
+});
+$("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");
+$("#themeQuick").onclick=()=>{settings.theme=settings.theme==="dark"?"light":"dark";store.set("vb_settings",settings);applySettings();toast(settings.theme==="dark"?"Dark mode enabled":"Light mode enabled")};
+$("#notifyBtn").onclick=()=>toast("You're all caught up ✨");
+$("#globalSearch").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase().trim();if(!q)return;
+ const hit=$$(".nav button").find(b=>b.innerText.toLowerCase().includes(q));
+ if(hit){hit.style.outline="1px solid var(--accent)";setTimeout(()=>hit.style.outline="",700)}
+});
+document.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#globalSearch").focus()}
+ if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&$("#page-chat").classList.contains("active"))sendChat();
+ if(e.key==="Escape")$("#sidebar").classList.remove("open");
+});
+window.addEventListener("scroll",()=>{const h=document.documentElement.scrollHeight-innerHeight;$("#scrollbar").style.width=(scrollY/h*100)+"%";});
+function renderColors(){
+ const wrap=$("#colors");wrap.innerHTML="";
+ colors.forEach((c,i)=>{const b=document.createElement("button");b.className="swatch";b.style.background=`linear-gradient(135deg,${c[0]},${c[1]})`;b.title="Theme "+(i+1);if(settings.accent===c[0])b.classList.add("active");b.onclick=()=>{settings.accent=c[0];settings.accent2=c[1];store.set("vb_settings",settings);applySettings();toast("Accent theme updated")};wrap.append(b)});
+}
+$("#darkBtn").onclick=()=>{settings.theme="dark";store.set("vb_settings",settings);applySettings();toast("Dark mode enabled")};
+$("#lightBtn").onclick=()=>{settings.theme="light";store.set("vb_settings",settings);applySettings();toast("Light mode enabled")};
+$("#animSpeed").onchange=e=>{settings.speed=e.target.value;store.set("vb_settings",settings);applySettings()};
+$("#fontSize").onchange=e=>{settings.font=e.target.value;store.set("vb_settings",settings);applySettings()};
+$("#notifSwitch").onclick=()=>{settings.notifications=!settings.notifications;$("#notifSwitch").classList.toggle("on",settings.notifications);store.set("vb_settings",settings)};
+$("#reset").onclick=()=>{settings={theme:"dark",accent:"#7c5cff",accent2:"#22d3ee",speed:"1",font:"1",notifications:true};store.set("vb_settings",settings);applySettings();toast("Settings reset")};
+
+/* ===== AI Connection (Google Gemini) ===== */
+let apiKey=store.get("vb_api_key","");
+function refreshAIStatus(){
+ const badge=$("#aiStatus");
+ if(apiKey){badge.textContent="🟢 Connected — using live AI answers";badge.style.color="#4ade80"}
+ else{badge.textContent="⚪ Not connected — using offline demo answers";badge.style.color=""}
+}
+function loadKeyIntoInput(){$("#apiKeyInput").value=apiKey}
+$("#toggleKeyVisibility").onclick=()=>{const i=$("#apiKeyInput");i.type=i.type==="password"?"text":"password"};
+$("#saveKey").onclick=()=>{
+ const v=$("#apiKeyInput").value.trim();
+ if(!v){toast("Enter an API key first");return}
+ apiKey=v;store.set("vb_api_key",apiKey);refreshAIStatus();toast("API key saved on this device ✅");
+};
+$("#clearKey").onclick=()=>{
+ apiKey="";store.set("vb_api_key","");$("#apiKeyInput").value="";refreshAIStatus();toast("API key removed");
+};
+$("#testKey").onclick=async()=>{
+ const v=$("#apiKeyInput").value.trim()||apiKey;
+ if(!v){toast("Enter an API key first");return}
+ toast("Testing connection…");
+ const reply=await callGemini("Reply with just the word OK.",v);
+ if(reply)toast("✅ Connection works! AI is ready.");
+ else toast("❌ Connection failed. Check your API key.");
+};
+/**
+ * Calls Google's Gemini API directly from the browser using the saved key.
+ * Returns the text reply, or null if there's no key or every attempt fails
+ * (callers should fall back to the offline demo response).
+ *
+ * Tries a short list of model names (since keys are sometimes quota-locked
+ * to 0 on one model but fine on another) and retries once on a transient
+ * 429, before giving the user one clear, actionable message.
+ */
+const GEMINI_MODELS=["gemini-flash-latest","gemini-2.0-flash","gemini-2.5-flash","gemini-1.5-flash"];
+let aiErrorShownAt=0;
+function showAIErrorOnce(msg){
+ // Avoid spamming multiple toasts when several calls fail around the same time.
+ const now=Date.now();if(now-aiErrorShownAt<4000)return;aiErrorShownAt=now;toast(msg);
+}
+async function callGeminiOnce(model,prompt,key){
+ const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+ });
+ const data=await res.json().catch(()=>null);
+ if(!res.ok||data?.error){
+  const status=data?.error?.status||"";
+  const message=data?.error?.message||`HTTP ${res.status}`;
+  const err=new Error(message);err.status=status;err.httpStatus=res.status;
+  throw err;
+ }
+ const text=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")?.trim();
+ return text||null;
+}
+async function callGemini(prompt,keyOverride){
+ const key=keyOverride||apiKey;
+ if(!key)return null;
+ let lastErr=null;
+ for(const model of GEMINI_MODELS){
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    const text=await callGeminiOnce(model,prompt,key);
+    if(text)return text;
+   }catch(err){
+    lastErr=err;
+    const quotaIssue=err.httpStatus===429||err.status==="RESOURCE_EXHAUSTED";
+    if(quotaIssue&&attempt===0){await new Promise(r=>setTimeout(r,700));continue} // one quick retry
+    if(quotaIssue)break; // move to next model
+    // Non-quota error (bad key, blocked content, etc.) — no point retrying/switching models.
+    console.error(err);
+    if(err.httpStatus===400||err.status==="INVALID_ARGUMENT"||err.status==="PERMISSION_DENIED"||err.status==="UNAUTHENTICATED"){
+     showAIErrorOnce("❌ AI error: your API key looks invalid or unauthorized. Check it in Settings.");
+    }else{
+     showAIErrorOnce("AI request failed: "+err.message);
+    }
+    return null;
+   }
+  }
+ }
+ console.error(lastErr);
+ showAIErrorOnce("⚠️ Google's AI quota is exhausted for this key (0 free requests). Link billing to your Google Cloud project and generate a fresh API key — see Settings → AI Connection for the link. Using offline answers for now.");
+ return null;
+}
+
+/* Chat */
+function time(){return new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+function renderChat(){
+ const box=$("#messages"),hist=$("#chatHistory");box.innerHTML="";
+ if(!chatLog.length)addMessage("assistant","Hi! I'm Viva Buddy 🤖 Ask me a viva question, paste code, or tell me a topic you want to understand.",false);
+ else chatLog.forEach(m=>addMessage(m.role,m.text,false));
+ hist.innerHTML=chatLog.filter(x=>x.role==="user").slice(-8).reverse().map((x,i)=>`<div class="history-item">💬 ${escapeHtml(x.text.slice(0,28))}</div>`).join("")||'<div class="empty">No previous chats yet.</div>';
+ box.scrollTop=box.scrollHeight;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatMessage(s){
+ let safe=escapeHtml(s);
+ safe=safe.replace(/```([\s\S]*?)```/g,'<code class="code">$1</code>').replace(/\n/g,"<br>");
+ return safe;
+}
+function addMessage(role,text,save=true){
+ const box=$("#messages"),m=document.createElement("div");m.className="msg "+(role==="user"?"user":"");
+ m.innerHTML=`<div class="bubble">${formatMessage(text)}<div class="meta">${role==="user"?"You":"Viva Buddy"} · ${time()}</div></div>`;
+ box.append(m);box.scrollTop=box.scrollHeight;
+ if(save){chatLog.push({role,text,time:Date.now()});store.set("vb_chat",chatLog)}
+}
+async function generateAIResponse(input){
+ if(apiKey){
+  const prompt=`You are Viva Buddy, an AI viva/oral-exam tutor. Answer the student's question clearly and correctly, in a style useful for a viva exam (concise, accurate, well-structured). Question: ${input}`;
+  const aiReply=await callGemini(prompt);
+  if(aiReply)return aiReply;
+ }
+ /* Demo-safe local fallback response, used when no API key is set or the request fails. */
+ const q=input.toLowerCase();
+ if(q.includes("stack"))return "A stack is a LIFO data structure: the last item inserted is the first item removed. A viva-friendly answer is: definition → operations → example → complexity.";
+ if(q.includes("queue"))return "A queue follows FIFO: first in, first out. Common operations are enqueue and dequeue. A real-world analogy is people waiting in a line.";
+ if(q.includes("database"))return "A database organizes data so it can be stored, queried and maintained efficiently. In a viva, mention tables, keys, relationships, indexing and transactions.";
+ if(q.includes("html"))return "HTML provides the structure of a web page. CSS handles presentation and JavaScript handles behavior. This separation is a useful viva point.";
+ return "Good question. In a real AI-connected version, I would analyze your study material and answer specifically. For now, try asking about a concept such as “Explain stack”, “What is DBMS?”, or “Give me viva questions on networking”.";
+}
+async function sendChat(){
+ const input=$("#chatInput"),text=input.value.trim();if(!text)return;
+ input.value="";addMessage("user",text);
+ const typing=document.createElement("div");typing.className="msg";typing.innerHTML='<div class="bubble">Viva Buddy is thinking<span class="typing"> • • •</span></div>';$("#messages").append(typing);$("#messages").scrollTop=$("#messages").scrollHeight;
+ const answer=await generateAIResponse(text);typing.remove();
+ let i=0,acc="";const m=document.createElement("div");m.className="msg";m.innerHTML='<div class="bubble"><span></span><div class="meta">Viva Buddy · '+time()+'</div></div>';$("#messages").append(m);
+ const span=m.querySelector("span");const interval=setInterval(()=>{acc+=answer[i++]||"";span.innerHTML=formatMessage(acc);$("#messages").scrollTop=$("#messages").scrollHeight;if(i>=answer.length){clearInterval(interval);chatLog.push({role:"assistant",text:answer,time:Date.now()});store.set("vb_chat",chatLog);renderChat();}},10);
+}
+$("#sendChat").onclick=sendChat;$("#chatInput").addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter")sendChat()});
+$("#newChat").onclick=()=>{chatLog=[];store.set("vb_chat",chatLog);renderChat();toast("New chat started")};
+$("#clearChat").onclick=()=>{chatLog=[];store.set("vb_chat",chatLog);renderChat();toast("Chat cleared")};
+$("#exportChat").onclick=()=>{const text=chatLog.map(x=>`${x.role.toUpperCase()}: ${x.text}`).join("\n\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download="viva-buddy-chat.txt";a.click();toast("Chat exported")};
+
+/* Voice */
+let recognition=null;
+function setupRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast("Speech recognition isn't supported by this browser.");return null}
+ const r=new SR();r.lang="en-IN";r.interimResults=true;r.continuous=false;
+ r.onstart=()=>{$("#wave").classList.add("listening");$("#voiceStatus").textContent="Listening…";$("#micVisual").textContent="🔴"};
+ r.onresult=e=>{$("#transcript").textContent=[...e.results].map(x=>x[0].transcript).join(" ");};
+ r.onerror=e=>toast("Microphone: "+e.error);
+ r.onend=()=>{$("#wave").classList.remove("listening");$("#voiceStatus").textContent="Ready to listen";$("#micVisual").textContent="🎙️"};
+ return r;
+}
+$("#startVoice").onclick=()=>{if(!recognition)recognition=setupRecognition();if(recognition){try{recognition.start()}catch{}}};
+$("#stopVoice").onclick=()=>{try{recognition?.stop()}catch{}};
+function speak(text){if(!("speechSynthesis"in window)){toast("Text-to-speech isn't supported.");return}speechSynthesis.cancel();lastSpeech=text;const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1;speechSynthesis.speak(u)}
+$("#speakBtn").onclick=()=>speak($("#speakText").value.trim());$("#replayBtn").onclick=()=>speak(lastSpeech||$("#speakText").value.trim());
+$("#voiceChat").onclick=()=>{$("#chatInput").focus();navigate("voice");toast("Use Start Listening to dictate your answer")};
+
+/* Files */
+let files=[];
+$("#chooseFile").onclick=()=>$("#fileInput").click();
+$("#fileInput").onchange=e=>handleFiles([...e.target.files]);
+["dragenter","dragover"].forEach(ev=>$("#drop").addEventListener(ev,e=>{e.preventDefault();$("#drop").classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>$("#drop").addEventListener(ev,e=>{e.preventDefault();$("#drop").classList.remove("drag")}));
+$("#drop").addEventListener("drop",e=>handleFiles([...e.dataTransfer.files]));
+function handleFiles(list){list.forEach(f=>{files.push(f);renderFiles()});toast(`${list.length} file${list.length>1?"s":""} added`)};
+function renderFiles(){
+ $("#fileList").innerHTML=files.map((f,i)=>`<div class="file-row"><span style="font-size:25px">${f.type.includes("image")?"🖼️":f.name.endsWith(".pdf")?"📕":"📄"}</span><div><b>${escapeHtml(f.name)}</b><div class="muted">${(f.size/1024).toFixed(1)} KB · ${f.type||"document"}</div></div><button class="icon-btn x" data-remove="${i}">×</button></div>`).join("");
+ $$("#fileList [data-remove]").forEach(b=>b.onclick=()=>{files.splice(+b.dataset.remove,1);renderFiles()});
+ if(files.length)$("#filePreview").innerHTML=`<h3>${escapeHtml(files[files.length-1].name)}</h3><p class="muted">Ready for analysis. In the backend-connected version, this file can be extracted and supplied to your AI model.</p>`;
+}
+
+/* Viva */
+const bank={
+ Easy:["What is a variable?","What is an algorithm?","What is HTML used for?","What is an operating system?"],
+ Medium:["Explain the difference between stack and queue.","What is normalization in DBMS?","What is polymorphism in OOP?","What is the purpose of an index in a database?"],
+ Hard:["Explain time complexity and why Big-O matters.","How would you design a scalable API?","Explain process vs thread and their trade-offs.","How does a database transaction maintain consistency?"]
+};
+function questionAnswer(q){const x=q.toLowerCase();if(x.includes("stack"))return "A stack is LIFO, while a queue is FIFO. Stack operations include push and pop; queue operations include enqueue and dequeue.";if(x.includes("normalization"))return "Normalization organizes relational data to reduce redundancy and update anomalies, commonly through normal forms such as 1NF, 2NF and 3NF.";if(x.includes("polymorphism"))return "Polymorphism lets the same interface represent different underlying implementations, commonly through method overriding or overloading.";if(x.includes("big-o"))return "Big-O describes how resource usage grows with input size. It helps compare algorithm scalability, such as O(1), O(log n), O(n), and O(n²).";return "Give a concise definition, explain why it matters, then add a practical example. That structure makes a strong viva response."}
+async function loadQuestion(){
+ clearInterval(timerInterval);timeLeft=60;$("#timer").textContent="01:00";$("#qNum").textContent=currentQuestion+1;$("#vAnswer").classList.remove("show");
+ const diff=$("#difficulty").value;const arr=bank[diff]||bank.Medium;let q=arr[currentQuestion%arr.length];if($("#randomMode").dataset.on==="1")q=arr[Math.floor(Math.random()*arr.length)];
+ $("#vQuestion").textContent=q;
+ $("#vAnswer").textContent=questionAnswer(q);
+ timerInterval=setInterval(()=>{timeLeft--;$("#timer").textContent=`00:${String(timeLeft).padStart(2,"0")}`;if(timeLeft<=0){clearInterval(timerInterval);toast("Time's up!");$("#vAnswer").classList.add("show")}},1000);
+ if(apiKey){
+  const topic=$("#vivaTopic").value.trim()||"the subject";
+  const prompt=`You are a viva/oral-exam examiner for the topic "${topic}". Give a correct, concise model answer (3-6 sentences) to this viva question: "${q}"`;
+  const aiReply=await callGemini(prompt);
+  if(aiReply)$("#vAnswer").textContent=aiReply;
+ }
+}
+$("#reveal").onclick=()=>$("#vAnswer").classList.toggle("show");
+$("#nextQ").onclick=()=>{currentQuestion++;questions++;store.set("vb_questions",questions);$("#homeQuestions").textContent=questions;loadQuestion()};
+$("#markCorrect").onclick=()=>{vivaScore++;store.set("vb_viva_score",vivaScore);$("#vScore").textContent=vivaScore;toast("Nice! Score increased.")};
+$("#randomMode").onclick=e=>{e.currentTarget.dataset.on=e.currentTarget.dataset.on==="1"?"0":"1";e.currentTarget.classList.toggle("active");toast("Random mode "+(e.currentTarget.dataset.on==="1"?"on":"off"))};
+$("#rapidMode").onclick=()=>{timeLeft=20;toast("Rapid Fire: answer in 20 seconds");loadQuestion();timeLeft=20};
+$("#difficulty").onchange=loadQuestion;
+
+/* Tutor */
+const lessons={};
+$("#teach").onclick=async()=>{
+ const topic=$("#topic").value.trim()||"your topic";const level=$("#level").value;const diff=$("#tDifficulty")?.value||"Intermediate";
+ $("#lesson").innerHTML=`<div class="card"><h2>${escapeHtml(topic)}</h2><p class="muted">Generating a fresh explanation…</p></div>`;
+ let body=`<p><b>Simple explanation:</b> ${escapeHtml(topic)} is a concept you can master by starting with the core definition, understanding why it exists, then connecting it to an example.</p><p><b>Viva example:</b> "In simple terms, ${escapeHtml(topic)} helps us solve a specific problem efficiently. A practical example is …"</p>`;
+ if(apiKey){
+  const prompt=`Teach the topic "${topic}" to a ${level} student at ${diff} difficulty, in preparation for a viva/oral exam. Give: 1) a simple explanation (2-4 sentences), 2) why it matters, 3) one practical example, 4) one likely viva question with a model answer. Keep it well-structured with short paragraphs.`;
+  const aiReply=await callGemini(prompt);
+  if(aiReply)body=`<p>${formatMessage(aiReply)}</p>`;
+ }
+ $("#lesson").innerHTML=`<div class="card"><h2>${escapeHtml(topic)}</h2>${body}<div class="toolbar"><button class="btn small" onclick="speak(document.querySelector('#lesson').innerText)">🔊 Listen</button><button class="btn secondary small" onclick="toast('Quiz generated for '+${JSON.stringify(topic)})">📝 Generate Quiz</button></div></div>`;
+ toast(apiKey?"AI lesson generated for "+level:"Lesson generated for "+level);
+};
+let flashFront=true;$("#flash").onclick=()=>{flashFront=!flashFront;$("#flashText").textContent=flashFront?"What is a data structure?":"A data structure is a way of organizing and storing data so it can be accessed and modified efficiently."};
+
+/* Chart */
+function drawChart(){
+ const c=$("#chart");if(!c)return;const ctx=c.getContext("2d"),dpr=devicePixelRatio||1,w=c.clientWidth,h=250;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const vals=[52,58,55,64,61,70,68,76,73,78],pad=25,max=100;
+ ctx.strokeStyle="rgba(255,255,255,.08)";ctx.lineWidth=1;for(let i=0;i<5;i++){let y=pad+i*(h-2*pad)/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke()}
+ ctx.beginPath();vals.forEach((v,i)=>{const x=pad+i*(w-2*pad)/(vals.length-1),y=h-pad-v/max*(h-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--accent");ctx.lineWidth=4;ctx.stroke();
+ vals.forEach((v,i)=>{const x=pad+i*(w-2*pad)/(vals.length-1),y=h-pad-v/max*(h-2*pad);ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--accent2");ctx.fill()});
+}
+
+/* One-time permission */
+async function requestMic(){
+ try{await navigator.mediaDevices.getUserMedia({audio:true});store.set("vb_mic_granted",true);toast("Microphone permission granted");$("#permissionModal").classList.remove("show")}
+ catch{toast("Microphone permission was not granted");$("#permissionModal").classList.remove("show")}
+}
+$("#grantMic").onclick=requestMic;$("#denyMic").onclick=()=>{$("#permissionModal").classList.remove("show");store.set("vb_mic_asked",true)};
+async function maybePermission(){
+ if(!navigator.mediaDevices?.getUserMedia)return;
+ if(!store.get("vb_mic_asked",false)&&!store.get("vb_mic_granted",false))setTimeout(()=>$("#permissionModal").classList.add("show"),1200);
+}
+
+/* Init */
+window.addEventListener("load",()=>{
+ applySettings();$("#notifSwitch").classList.toggle("on",settings.notifications);$("#homeQuestions").textContent=questions;
+ loadKeyIntoInput();refreshAIStatus();
+ renderChat();loadQuestion();maybePermission();
+ setTimeout(()=>{$("#loader").style.opacity="0";setTimeout(()=>$("#loader").remove(),700)},650);
+});
+window.addEventListener("resize",()=>{if($("#page-report").classList.contains("active"))drawChart()});
+</script>
+</body>
+</html>
